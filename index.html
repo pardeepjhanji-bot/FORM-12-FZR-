@@ -245,7 +245,16 @@
 
   function show(v, autoSave) {
     var canvas;
-    try { canvas = makeCard(v); } catch (e) { console.error(e); alert('QR ਨਹੀਂ ਬਣਿਆ (ਪਤਾ ਛੋਟਾ ਕਰੋ) / Could not make QR (shorten the address)'); return; }
+    if (typeof qrcode !== 'function') {
+      alert('ਪੇਜ ਪੂਰਾ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ – ਪੇਜ ਰੀਫ੍ਰੈਸ਼ ਕਰੋ / Page did not load fully – please refresh and try again.\n(lib/qrcode.js missing)');
+      return;
+    }
+    try { canvas = makeCard(v); } catch (e) {
+      console.error(e);
+      alert(/overflow|too long|length/i.test(String(e)) ? 'ਪਤਾ ਬਹੁਤ ਲੰਮਾ ਹੈ – ਛੋਟਾ ਕਰੋ / Address too long – please shorten it'
+        : 'QR ਨਹੀਂ ਬਣਿਆ / Could not make QR: ' + e.message);
+      return;
+    }
     canvas.toBlob(function (b) {
       currentBlob = b; currentName = 'Form12_QR_' + v.e.replace(/\//g, '-') + '.png';
       $('qrImg').src = URL.createObjectURL(b);
