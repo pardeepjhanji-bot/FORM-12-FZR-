@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form 12 – Election Duty QR</title>
+<style>
+  :root { --g:#0B5D3B; --g2:#e8f5e9; --bd:#cfd8d3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: "Noto Sans Gurmukhi","Noto Sans",system-ui,sans-serif; background:#f3f6f4; color:#1b2a22; }
+  header { background:var(--g); color:#fff; padding:14px 16px; }
+  header h1 { margin:0; font-size:19px; }
+  header p { margin:4px 0 0; font-size:13px; opacity:.9; }
+  main { max-width:560px; margin:0 auto; padding:14px; }
+  .card { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:16px; margin-bottom:14px; }
+  label { display:block; font-weight:600; font-size:15px; margin:14px 0 2px; }
+  label small { display:block; font-weight:400; color:#5b6b62; font-size:12.5px; }
+  input, select, textarea { width:100%; font:inherit; font-size:17px; padding:11px 12px; border:1px solid #b9c6bf; border-radius:8px; background:#fff; }
+  textarea { min-height:90px; resize:vertical; }
+  input:focus, select:focus, textarea:focus { outline:2px solid var(--g); border-color:var(--g); }
+  .err { color:#b3261e; font-size:13px; min-height:16px; margin-top:3px; }
+  button { font:inherit; font-size:17px; border:0; border-radius:10px; padding:13px 16px; cursor:pointer; }
+  .primary { background:var(--g); color:#fff; width:100%; margin-top:18px; font-weight:700; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+  .row button { flex:1 1 140px; }
+  .sec { background:var(--g2); color:var(--g); font-weight:600; }
+  #qrImg { width:100%; border-radius:10px; border:1px solid var(--bd); display:block; }
+  .note { font-size:13.5px; color:#44544b; line-height:1.45; }
+  .ok { background:#e8f5e9; border:1px solid #a5d6a7; padding:10px 12px; border-radius:8px; font-size:14px; }
+  .hide { display:none; }
+  .linkbtn { background:none; color:var(--g); text-decoration:underline; padding:6px 0; font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ਫਾਰਮ 12 – ਚੋਣ ਡਿਊਟੀ ਲਈ QR / Form 12 QR</h1>
+  <p>ਬੈਲਟ ਪੇਪਰ ਤੁਹਾਡੇ ਪਤੇ 'ਤੇ ਭੇਜਣ ਲਈ / To send the ballot paper to your address</p>
+</header>
+<main>
+  <div class="card" id="formCard">
+    <form id="f" novalidate>
+      <label>ਡਿਊਟੀ ਵਾਲੇ ਕਰਮਚਾਰੀ ਦਾ ਨਾਮ<small>Name of Duty Person – in English</small></label>
+      <input id="name" autocomplete="name" maxlength="80" lang="en" autocapitalize="words" placeholder="e.g. Gurpreet Singh">
+      <div class="err" id="e_name"></div>
+
+      <label>ਹਵਾਲਾ ਨੰਬਰ<small>Reference Number – in English</small></label>
+      <input id="ref" maxlength="40" lang="en" autocapitalize="characters">
+      <div class="err" id="e_ref"></div>
+
+      <label>ਲੋਕ ਸਭਾ ਹਲਕਾ ਜਿੱਥੇ ਤੁਹਾਡੀ ਵੋਟ ਬਣੀ ਹੈ<small>Parliamentary Constituency (PC) where your vote is registered</small></label>
+      <select id="pc"><option value="">— ਲੋਕ ਸਭਾ ਹਲਕਾ ਚੁਣੋ —</option></select>
+      <div class="err" id="e_pc"></div>
+
+      <label>ਵਿਧਾਨ ਸਭਾ ਹਲਕਾ ਜਿੱਥੇ ਤੁਹਾਡੀ ਵੋਟ ਬਣੀ ਹੈ<small>Assembly Constituency (AC) – first select the Lok Sabha Halka above</small></label>
+      <select id="ac" disabled><option value="">— ਪਹਿਲਾਂ ਲੋਕ ਸਭਾ ਹਲਕਾ ਚੁਣੋ —</option></select>
+      <div class="err" id="e_ac"></div>
+
+      <label>EPIC ਨੰਬਰ (ਵੋਟਰ ਕਾਰਡ ਨੰਬਰ)<small>EPIC Number (Voter ID card number)</small></label>
+      <input id="epic" maxlength="20" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="ABC1234567">
+      <div class="err" id="e_epic"></div>
+
+      <label>ਮੋਬਾਈਲ ਨੰਬਰ<small>Mobile Number</small></label>
+      <input id="mob" inputmode="numeric" maxlength="10" placeholder="98XXXXXXXX">
+      <div class="err" id="e_mob"></div>
+
+      <label>ਮੌਜੂਦਾ ਪਤਾ (ਜਿੱਥੇ ਬੈਲਟ ਪੇਪਰ ਭੇਜਣਾ ਹੈ) – ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ<small>Current Address (where the ballot paper is to be sent) – in ENGLISH, with PIN code</small></label>
+      <textarea id="addr" maxlength="300" lang="en" autocapitalize="words" placeholder="e.g. House No. 12, Ward 5, Talwandi Bhai, Distt. Ferozepur, Punjab 142050"></textarea>
+      <div class="err" id="e_addr"></div>
+
+      <button class="primary" type="submit">ਜਮ੍ਹਾਂ ਕਰੋ ਅਤੇ QR ਬਣਾਓ / Submit &amp; Make QR</button>
+      <p class="note">ਤੁਹਾਡੀ ਜਾਣਕਾਰੀ ਸਿਰਫ਼ ਤੁਹਾਡੇ ਮੋਬਾਈਲ ਦੇ QR ਵਿੱਚ ਰਹਿੰਦੀ ਹੈ। ਇਹ ਉਦੋਂ ਹੀ ਦਫ਼ਤਰ ਕੋਲ ਜਾਂਦੀ ਹੈ ਜਦੋਂ ਆਪਰੇਟਰ ਫਾਰਮ 12 ਲੈਣ ਸਮੇਂ QR ਸਕੈਨ ਕਰਦਾ ਹੈ।<br>
+      Your details stay inside the QR on your phone. They reach the office only when the operator scans it while taking your Form 12.</p>
+    </form>
+    <button class="linkbtn hide" id="showLast" type="button">ਮੇਰਾ ਪਿਛਲਾ QR ਦਿਖਾਓ / Show my last QR</button>
+  </div>
+
+  <div class="card hide" id="qrCard">
+    <div class="ok" id="savedMsg">✔ QR ਤਿਆਰ ਹੈ ਅਤੇ ਫੋਟੋ ਵਜੋਂ ਸੇਵ ਹੋ ਗਿਆ। / QR is ready and saved as a photo.</div>
+    <p></p>
+    <img id="qrImg" alt="Form 12 QR">
+    <div class="row">
+      <button class="sec" id="btnSave" type="button">⬇ ਫੋਟੋ ਸੇਵ ਕਰੋ / Save photo</button>
+      <button class="sec" id="btnShare" type="button">↗ ਸਾਂਝਾ ਕਰੋ / Share</button>
+    </div>
+    <p class="note"><b>ਅੱਗੇ ਕੀ ਕਰਨਾ ਹੈ / What next:</b><br>
+      1. ਭਰਿਆ ਹੋਇਆ ਫਾਰਮ 12 ਦਫ਼ਤਰ ਵਿੱਚ ਕੰਪਿਊਟਰ ਆਪਰੇਟਰ ਨੂੰ ਦਿਓ ਅਤੇ ਇਹ QR ਦਿਖਾਓ।<br>
+      &nbsp;&nbsp;&nbsp;Give the filled Form 12 to the computer operator and show this QR.<br>
+      2. ਆਪਰੇਟਰ ਤੁਹਾਡੇ ਫਾਰਮ 'ਤੇ ਨੰਬਰ (ਜਿਵੇਂ AC077-0012) ਲਿਖੇਗਾ।<br>
+      &nbsp;&nbsp;&nbsp;The operator will write a number (like AC077-0012) on your form.<br>
+      ਫੋਟੋ ਨਾ ਮਿਲੇ ਤਾਂ: ਗੈਲਰੀ ਵਿੱਚ <b>Download</b> ਫੋਲਡਰ ਦੇਖੋ, ਜਾਂ ਉੱਪਰ ਫੋਟੋ ਨੂੰ ਦੱਬ ਕੇ ਰੱਖੋ → "Download image"।<br>
+      Can't find the photo? Look in the <b>Download</b> folder in Gallery, or long-press the picture → "Download image".</p>
+    <div class="row">
+      <button class="sec" id="btnEdit" type="button">✎ ਸੋਧੋ / Edit</button>
+      <button class="sec" id="btnNew" type="button">＋ ਨਵਾਂ ਫਾਰਮ / New form</button>
+    </div>
+  </div>
+</main>
+
+<script src="constituencies.js"></script>
+<script src="lib/qrcode.js"></script>
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var pcmap = {}, acmap = {};
+  function pad0(n, w) { return ('000' + n).slice(-w); }
+  function acLabel(a) { return pad0(a[0], 2) + ' – ' + a[2] + (a[3] === 'SC' ? ' (ਅ.ਜ.)' : '') + ' / ' + a[1] + (a[3] === 'SC' ? ' (SC)' : ''); }
+  function pcLabel(p) { return pad0(p[0], 2) + ' – ' + p[2] + ' / ' + p[1]; }
+  window.PB_PC.forEach(function (p) {
+    pcmap[p[0]] = p;
+    var o = document.createElement('option'); o.value = p[0]; o.textContent = pcLabel(p); $('pc').appendChild(o);
+  });
+  window.PB_AC.forEach(function (a) { acmap[a[0]] = a; });
+  function fillAc(pcNo, keep) {
+    var sel = $('ac'); sel.innerHTML = '';
+    var first = document.createElement('option'); first.value = '';
+    first.textContent = pcNo ? '— ਵਿਧਾਨ ਸਭਾ ਹਲਕਾ ਚੁਣੋ —' : '— ਪਹਿਲਾਂ ਲੋਕ ਸਭਾ ਹਲਕਾ ਚੁਣੋ —';
+    sel.appendChild(first);
+    window.PB_AC.filter(function (a) { return a[4] === Number(pcNo); })
+      .sort(function (x, y) { return x[0] - y[0]; })
+      .forEach(function (a) { var o = document.createElement('option'); o.value = a[0]; o.textContent = acLabel(a); sel.appendChild(o); });
+    sel.disabled = !pcNo;
+    if (keep) sel.value = keep;
+  }
+  $('pc').addEventListener('change', function () { fillAc(this.value); setErr('pc', ''); });
+
+  var last = null;
+  try { last = JSON.parse(localStorage.getItem('f12_last') || 'null'); } catch (e) { }
+  if (last && !last.c) last = null;   // old form (district) – fill again
+  if (last) $('showLast').classList.remove('hide');
+
+  $('epic').addEventListener('input', function () {
+    var p = this.selectionStart; this.value = this.value.toUpperCase().replace(/\s+/g, ''); this.setSelectionRange(p, p);
+  });
+  $('mob').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 10); });
+
+  function clean(s) { return String(s || '').replace(/\|/g, '/').replace(/\s+/g, ' ').trim(); }
+  function setErr(id, msg) { $('e_' + id).textContent = msg || ''; return !msg; }
+
+  function validate() {
+    var ok = true, v = {
+      n: clean($('name').value), r: clean($('ref').value), p: Number($('pc').value) || 0, c: Number($('ac').value) || 0,
+      e: $('epic').value.trim().toUpperCase(), m: $('mob').value.trim(), a: clean($('addr').value)
+    };
+    var EN = 'ਸਿਰਫ਼ ਅੰਗਰੇਜ਼ੀ ਵਿੱਚ ਲਿਖੋ / Write in English only';
+    var notEn = function (t) { return /[^\x00-\x7F]/.test(t); };
+    ok = setErr('name', v.n.length < 3 ? 'ਨਾਮ ਲਿਖੋ / Enter name' : notEn(v.n) ? EN : '') && ok;
+    ok = setErr('ref', !v.r ? 'ਹਵਾਲਾ ਨੰਬਰ ਲਿਖੋ / Enter reference number' : notEn(v.r) ? EN : '') && ok;
+    ok = setErr('pc', v.p ? '' : 'ਲੋਕ ਸਭਾ ਹਲਕਾ ਚੁਣੋ / Select PC') && ok;
+    ok = setErr('ac', v.c ? '' : 'ਵਿਧਾਨ ਸਭਾ ਹਲਕਾ ਚੁਣੋ / Select AC') && ok;
+    ok = setErr('epic', /^[A-Z0-9\/]{6,20}$/.test(v.e) ? '' : 'ਸਹੀ EPIC ਨੰਬਰ ਲਿਖੋ / Enter a valid EPIC number') && ok;
+    ok = setErr('mob', /^[6-9]\d{9}$/.test(v.m) ? '' : '10 ਅੰਕਾਂ ਦਾ ਮੋਬਾਈਲ ਨੰਬਰ / 10-digit mobile number') && ok;
+    ok = setErr('addr', v.a.length < 10 ? 'ਪੂਰਾ ਪਤਾ ਲਿਖੋ / Enter full address' : notEn(v.a) ? EN
+      : !/\b\d{6}\b/.test(v.a) ? 'PIN ਕੋਡ (6 ਅੰਕ) ਲਿਖੋ / Add the 6-digit PIN code' : '') && ok;
+    if (ok && !/^[A-Z]{3}\d{7}$/.test(v.e) &&
+        !confirm('EPIC ' + v.e + ' ਆਮ ਰੂਪ (3 ਅੱਖਰ + 7 ਅੰਕ) ਵਿੱਚ ਨਹੀਂ ਹੈ। ਕੀ ਇਹ ਸਹੀ ਹੈ?\nEPIC is not in the usual 3 letters + 7 digits form. Is it correct?')) ok = false;
+    return ok ? v : null;
+  }
+
+  function payload(v) {
+    var json = JSON.stringify({ v: 2, n: v.n, r: v.r, p: v.p, c: v.c, e: v.e, m: v.m, a: v.a, t: v.t });
+    var bytes = new TextEncoder().encode(json), bin = '';
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    return 'F12:' + btoa(bin);   // plain ASCII: every scanner reads it the same way
+  }
+
+  function wrap(ctx, text, maxW) {
+    var words = String(text).split(' '), lines = [], line = '';
+    words.forEach(function (w) {
+      var t = line ? line + ' ' + w : w;
+      if (ctx.measureText(t).width > maxW && line) { lines.push(line); line = w; } else line = t;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  function makeCard(v) {
+    var qr = qrcode(0, 'M');
+    qr.addData(payload(v));
+    qr.make();
+    var n = qr.getModuleCount();
+    var W = 1080, pad = 60, qrSize = 760, cell = Math.floor(qrSize / (n + 8));
+    var qrPx = cell * (n + 8);
+    var c = document.createElement('canvas'), ctx = c.getContext('2d');
+    c.width = W; c.height = 2400;
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, c.height);
+    ctx.fillStyle = '#0B5D3B'; ctx.fillRect(0, 0, W, 150);
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center';
+    ctx.font = 'bold 50px "Noto Sans Gurmukhi", sans-serif';
+    ctx.fillText('FORM 12', W / 2, 70);
+    ctx.font = '32px "Noto Sans Gurmukhi", sans-serif';
+    ctx.fillText('Election Duty – Postal Ballot', W / 2, 122);
+
+    var qx = (W - qrPx) / 2, qy = 180;
+    ctx.fillStyle = '#000';
+    for (var r = 0; r < n; r++) for (var col = 0; col < n; col++)
+      if (qr.isDark(r, col)) ctx.fillRect(qx + (col + 4) * cell, qy + (r + 4) * cell, cell, cell);
+
+    var y = qy + qrPx + 40, ac = acmap[v.c], pc = pcmap[v.p];
+    ctx.textAlign = 'left'; ctx.fillStyle = '#1b2a22';
+    function line(label, val, bold) {
+      ctx.font = '30px "Noto Sans Gurmukhi", sans-serif'; ctx.fillStyle = '#5b6b62';
+      ctx.fillText(label, pad, y);
+      ctx.font = (bold ? 'bold ' : '') + '36px "Noto Sans Gurmukhi", sans-serif'; ctx.fillStyle = '#1b2a22';
+      wrap(ctx, val, W - 2 * pad - 200).slice(0, 2).forEach(function (l, i) { ctx.fillText(l, pad + 200, y + i * 44); });
+      y += 62 + (ctx.measureText(val).width > W - 2 * pad - 200 ? 44 : 0);
+    }
+    // big box right under the QR: whose code is this?
+    ctx.font = 'bold 54px "Noto Sans Gurmukhi", sans-serif';
+    var nameLines = wrap(ctx, v.n, W - 2 * pad - 40).slice(0, 2);
+    var boxH = 40 + nameLines.length * 64 + 80;
+    ctx.fillStyle = '#FFF4D6'; ctx.fillRect(pad - 20, y - 20, W - 2 * pad + 40, boxH);
+    ctx.strokeStyle = '#E0A100'; ctx.lineWidth = 4; ctx.strokeRect(pad - 20, y - 20, W - 2 * pad + 40, boxH);
+    ctx.textAlign = 'center'; ctx.fillStyle = '#1b2a22';
+    var by = y + 40;
+    nameLines.forEach(function (l) { ctx.fillText(l, W / 2, by); by += 64; });
+    ctx.font = 'bold 58px monospace'; ctx.fillStyle = '#0B5D3B';
+    ctx.fillText('EPIC: ' + v.e, W / 2, by + 6);
+    ctx.textAlign = 'left';
+    y += boxH + 30;
+    line('AC', pad0(ac[0], 2) + ' – ' + ac[1] + (ac[3] === 'SC' ? ' (SC)' : ''), true);
+    line('PC', pad0(pc[0], 2) + ' – ' + pc[1]);
+    line('Mobile', v.m);
+    line('Ref No', v.r);
+    // copy only the used part onto the final picture
+    var out = document.createElement('canvas'); out.width = W; out.height = y + 120;
+    var o = out.getContext('2d');
+    o.drawImage(c, 0, 0, W, y, 0, 0, W, y);
+    o.fillStyle = '#e8f5e9'; o.fillRect(0, y, W, 120);
+    o.fillStyle = '#0B5D3B'; o.textAlign = 'center';
+    o.font = '28px "Noto Sans Gurmukhi", sans-serif';
+    o.fillText('Show this QR to the operator', W / 2, y + 48);
+    o.fillText('when you give your Form 12', W / 2, y + 92);
+    return out;
+  }
+
+  var currentBlob = null, currentName = '';
+
+  function saveBlob() {
+    if (!currentBlob) return;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(currentBlob); a.download = currentName;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+
+  function show(v, autoSave) {
+    var canvas;
+    try { canvas = makeCard(v); } catch (e) { console.error(e); alert('QR ਨਹੀਂ ਬਣਿਆ (ਪਤਾ ਛੋਟਾ ਕਰੋ) / Could not make QR (shorten the address)'); return; }
+    canvas.toBlob(function (b) {
+      currentBlob = b; currentName = 'Form12_QR_' + v.e.replace(/\//g, '-') + '.png';
+      $('qrImg').src = URL.createObjectURL(b);
+      $('formCard').classList.add('hide'); $('qrCard').classList.remove('hide');
+      window.scrollTo(0, 0);
+      if (autoSave) saveBlob();
+      $('savedMsg').textContent = autoSave
+        ? '✔ QR ਤਿਆਰ ਹੈ ਅਤੇ ਫੋਟੋ ਵਜੋਂ ਸੇਵ ਹੋ ਗਿਆ (Download)। / QR is ready and saved as a photo (Download folder).'
+        : '✔ ਤੁਹਾਡਾ ਪਿਛਲਾ QR / Your last QR';
+    }, 'image/png');
+  }
+
+  $('f').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var v = validate(); if (!v) return;
+    v.t = new Date().toISOString();
+    try { localStorage.setItem('f12_last', JSON.stringify(v)); } catch (e) { }
+    last = v;
+    show(v, true);
+  });
+  $('btnSave').onclick = saveBlob;
+  $('btnShare').onclick = function () {
+    if (!currentBlob) return;
+    var file = new File([currentBlob], currentName, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: 'Form 12 QR' }).catch(function () { });
+    } else saveBlob();
+  };
+  $('btnEdit').onclick = function () {
+    if (last) { $('name').value = last.n; $('ref').value = last.r; $('pc').value = last.p || ''; fillAc(last.p, last.c || ''); $('epic').value = last.e; $('mob').value = last.m; $('addr').value = last.a; }
+    $('qrCard').classList.add('hide'); $('formCard').classList.remove('hide');
+  };
+  $('btnNew').onclick = function () {
+    $('f').reset(); fillAc(''); $('qrCard').classList.add('hide'); $('formCard').classList.remove('hide');
+    if (last) $('showLast').classList.remove('hide');
+  };
+  $('showLast').onclick = function () { if (last) show(last, false); };
+})();
+</script>
+</body>
+</html>

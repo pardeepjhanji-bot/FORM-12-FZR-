@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pa">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form 12 – Operator Scanner</title>
+<style>
+  :root { --g:#0B5D3B; --g2:#e8f5e9; --bd:#cfd8d3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Noto Sans Gurmukhi","Noto Sans",system-ui,sans-serif; background:#f3f6f4; color:#1b2a22; }
+  header { background:var(--g); color:#fff; padding:12px 14px; display:flex; align-items:center; justify-content:space-between; }
+  header h1 { margin:0; font-size:18px; }
+  header button { background:rgba(255,255,255,.15); color:#fff; }
+  main { max-width:560px; margin:0 auto; padding:12px; }
+  .card { background:#fff; border:1px solid var(--bd); border-radius:12px; padding:14px; margin-bottom:12px; }
+  button { font:inherit; font-size:16px; border:0; border-radius:10px; padding:12px 14px; cursor:pointer; }
+  .primary { background:var(--g); color:#fff; font-weight:700; }
+  .sec { background:var(--g2); color:var(--g); font-weight:600; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; }
+  .row > * { flex:1 1 140px; }
+  #video { width:100%; border-radius:10px; background:#000; display:block; max-height:60vh; object-fit:cover; }
+  .big { font-size:46px; font-weight:800; letter-spacing:2px; text-align:center; color:var(--g); margin:6px 0; }
+  .dup { color:#b26a00; }
+  .bad { color:#b3261e; }
+  table.kv { width:100%; border-collapse:collapse; font-size:15px; }
+  table.kv td { padding:5px 4px; border-bottom:1px solid #eef2ef; vertical-align:top; }
+  table.kv td:first-child { color:#5b6b62; width:38%; }
+  label { display:block; font-weight:600; margin:10px 0 3px; font-size:14px; }
+  input, select, textarea { width:100%; font:inherit; font-size:16px; padding:10px; border:1px solid #b9c6bf; border-radius:8px; }
+  .hide { display:none; }
+  .msg { font-size:14px; color:#44544b; margin-top:8px; }
+  #recent div { padding:6px 0; border-bottom:1px solid #eef2ef; font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>ਫਾਰਮ 12 ਸਕੈਨਰ / Operator Scanner</h1>
+  <button id="btnSettings" type="button">⚙</button>
+</header>
+<main>
+  <div class="card hide" id="settings">
+    <b>Settings (ਇੱਕ ਵਾਰ / once)</b>
+    <label>Google Apps Script Web App URL (…/exec)</label><input id="sUrl">
+    <label>Access key</label><input id="sKey" autocapitalize="characters">
+    <label>Operator name</label><input id="sOp">
+    <div class="row" style="margin-top:12px"><button class="primary" id="sSave" type="button">Save</button><button class="sec" id="sTest" type="button">Test</button></div>
+    <div class="msg" id="sMsg"></div>
+  </div>
+
+  <div class="card" id="scanCard">
+    <video id="video" playsinline muted></video>
+    <div class="row" style="margin-top:10px">
+      <button class="primary" id="btnCam" type="button">📷 ਸਕੈਨ ਸ਼ੁਰੂ / Start scan</button>
+      <button class="sec" id="btnFile" type="button">🖼 ਫੋਟੋ ਤੋਂ / From photo</button>
+    </div>
+    <input type="file" id="file" accept="image/*" class="hide">
+    <div class="msg" id="camMsg">ਵਿਅਕਤੀ ਦੇ ਮੋਬਾਈਲ ਦਾ QR ਕੈਮਰੇ ਸਾਹਮਣੇ ਰੱਖੋ। / Hold the person's QR in front of the camera.</div>
+    <button class="sec" id="btnManual" type="button" style="margin-top:10px;width:100%">✎ QR ਨਹੀਂ? ਹੱਥ ਨਾਲ ਭਰੋ / No QR? Enter by hand</button>
+  </div>
+
+  <div class="card hide" id="manualCard">
+    <b>ਹੱਥ ਨਾਲ ਐਂਟਰੀ / Manual entry</b>
+    <label>Name of Duty Person</label><input id="mName">
+    <label>Reference Number</label><input id="mRef">
+    <label>ਲੋਕ ਸਭਾ ਹਲਕਾ / PC</label><select id="mPc"><option value="">— ਚੁਣੋ / Select —</option></select>
+    <label>ਵਿਧਾਨ ਸਭਾ ਹਲਕਾ / AC</label><select id="mAc"><option value="">— ਪਹਿਲਾਂ PC ਚੁਣੋ —</option></select>
+    <label>EPIC Number</label><input id="mEpic" autocapitalize="characters">
+    <label>Mobile</label><input id="mMob" inputmode="numeric" maxlength="10">
+    <label>Current Address (English, with PIN code)</label><textarea id="mAddr" rows="3" lang="en"></textarea>
+    <div class="row" style="margin-top:12px"><button class="primary" id="mSend" type="button">Save to Sheet</button><button class="sec" id="mCancel" type="button">Cancel</button></div>
+  </div>
+
+  <div class="card hide" id="resultCard">
+    <div id="resHead" style="text-align:center;font-size:15px"></div>
+    <div class="big" id="resNo">—</div>
+    <div id="resSub" style="text-align:center;font-size:14px;margin-bottom:8px"></div>
+    <table class="kv" id="resTbl"></table>
+    <div class="row" style="margin-top:12px">
+      <button class="primary" id="btnNext" type="button">ਅਗਲਾ ਸਕੈਨ / Scan next</button>
+      <button class="sec hide" id="btnRetry" type="button">ਦੁਬਾਰਾ ਭੇਜੋ / Send again</button>
+    </div>
+  </div>
+
+  <div class="card"><b>ਹਾਲੀਆ / Recent (this phone)</b><div id="recent"></div></div>
+</main>
+
+<script src="constituencies.js"></script>
+<script src="lib/jsQR.js"></script>
+<script>
+(function () {
+  // Optional: put the /exec link here so operators only need the key
+  var DEFAULT_URL = '';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var pcmap = {}, acmap = {};
+  function pad(n, w) { return ('000' + n).slice(-w); }
+  window.PB_PC.forEach(function (p) {
+    pcmap[p[0]] = p;
+    var o = document.createElement('option'); o.value = p[0]; o.textContent = pad(p[0], 2) + ' – ' + p[2] + ' / ' + p[1]; $('mPc').appendChild(o);
+  });
+  window.PB_AC.forEach(function (a) { acmap[a[0]] = a; });
+  $('mPc').onchange = function () {
+    var pc = Number(this.value), sel = $('mAc');
+    sel.innerHTML = '<option value="">— ਚੁਣੋ / Select —</option>';
+    window.PB_AC.filter(function (a) { return a[4] === pc; }).sort(function (x, y) { return x[0] - y[0]; }).forEach(function (a) {
+      var o = document.createElement('option'); o.value = a[0];
+      o.textContent = pad(a[0], 2) + ' – ' + a[2] + ' / ' + a[1] + (a[3] === 'SC' ? ' (SC)' : ''); sel.appendChild(o);
+    });
+  };
+  function acText(c) { var a = acmap[c]; return a ? pad(a[0], 2) + ' – ' + a[2] + ' / ' + a[1] : String(c || ''); }
+  function pcText(p) { var x = pcmap[p]; return x ? pad(x[0], 2) + ' – ' + x[2] + ' / ' + x[1] : String(p || ''); }
+  function cfg(k, v) { if (v === undefined) return localStorage.getItem('f12op_' + k) || ''; localStorage.setItem('f12op_' + k, v); }
+  if (!cfg('url') && DEFAULT_URL) cfg('url', DEFAULT_URL);
+  $('sUrl').value = cfg('url'); $('sKey').value = cfg('key'); $('sOp').value = cfg('op');
+  if (!cfg('url') || !cfg('key')) $('settings').classList.remove('hide');
+  $('btnSettings').onclick = function () { $('settings').classList.toggle('hide'); };
+  $('sSave').onclick = function () {
+    cfg('url', $('sUrl').value.trim()); cfg('key', $('sKey').value.trim().toUpperCase()); cfg('op', $('sOp').value.trim());
+    $('sMsg').textContent = 'Saved ✔'; setTimeout(function () { $('settings').classList.add('hide'); }, 700);
+  };
+  $('sTest').onclick = function () {
+    cfg('url', $('sUrl').value.trim()); cfg('key', $('sKey').value.trim().toUpperCase()); cfg('op', $('sOp').value.trim());
+    $('sMsg').textContent = 'Testing…';
+    fetch(cfg('url') + '?action=ping&key=' + encodeURIComponent(cfg('key'))).then(function (r) { return r.json(); })
+      .then(function (j) { $('sMsg').textContent = j.ok ? ('Connected ✔ — ' + j.count + ' forms in sheet') : ('Error: ' + j.error); })
+      .catch(function () { $('sMsg').textContent = 'Could not connect. Check URL (ends with /exec) and access = Anyone.'; });
+  };
+
+  // ---------- decode ----------
+  function decodePayload(text) {
+    text = String(text || '').trim();
+    if (text.indexOf('F12:') !== 0) return null;
+    try {
+      var bin = atob(text.slice(4)), bytes = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      var o = JSON.parse(new TextDecoder('utf-8').decode(bytes));
+      if (!o.e) return null;
+      if (!o.c) { o.oldQR = true; }
+      return o;
+    } catch (e) { return null; }
+  }
+
+  // ---------- camera ----------
+  var stream = null, scanning = false, detector = null, busy = false;
+  var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d', { willReadFrequently: true });
+  if ('BarcodeDetector' in window) { try { detector = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; } }
+
+  // Android app: use the phone's Google code scanner instead of the web camera
+  var NATIVE = !!(window.Native && window.Native.scan);
+  if (NATIVE) {
+    $('video').style.display = 'none';
+    $('camMsg').textContent = '"ਸਕੈਨ ਸ਼ੁਰੂ" ਦਬਾਓ ਅਤੇ ਵਿਅਕਤੀ ਦੇ ਮੋਬਾਈਲ ਦਾ QR ਕੈਮਰੇ ਸਾਹਮਣੇ ਰੱਖੋ। / Press Start scan and hold the QR in front of the camera.';
+  }
+  window.onNativeScan = function (text) {
+    $('scanCard').classList.remove('hide');
+    found(text);
+  };
+  window.onNativeScanMsg = function (m) { $('camMsg').textContent = m; };
+
+  function startCam() {
+    $('resultCard').classList.add('hide'); $('manualCard').classList.add('hide'); $('scanCard').classList.remove('hide');
+    if (NATIVE) { window.Native.scan(); return; }
+    if (stream) { scanning = true; tick(); return; }
+    navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } }, audio: false })
+      .then(function (s) {
+        stream = s; $('video').srcObject = s; $('video').play();
+        scanning = true; $('camMsg').textContent = 'ਸਕੈਨ ਹੋ ਰਿਹਾ ਹੈ… / Scanning…'; tick();
+      })
+      .catch(function () { $('camMsg').textContent = 'ਕੈਮਰਾ ਨਹੀਂ ਖੁੱਲ੍ਹਿਆ। ਕੈਮਰਾ Allow ਕਰੋ ਜਾਂ "From photo" ਵਰਤੋ। / Camera blocked — allow camera or use "From photo".'; });
+  }
+  function stopCam() {
+    scanning = false;
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+  }
+  function tick() {
+    if (!scanning) return;
+    var v = $('video');
+    if (v.readyState >= 2 && !busy) {
+      busy = true;
+      if (detector) {
+        detector.detect(v).then(function (codes) { busy = false; if (codes.length) found(codes[0].rawValue); })
+          .catch(function () { busy = false; detector = null; });
+      } else {
+        canvas.width = v.videoWidth; canvas.height = v.videoHeight;
+        ctx.drawImage(v, 0, 0);
+        var img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        var code = jsQR(img.data, img.width, img.height, { inversionAttempts: 'dontInvert' });
+        busy = false;
+        if (code) found(code.data);
+      }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  $('btnCam').onclick = startCam;
+  $('btnFile').onclick = function () { $('file').click(); };
+  $('file').onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    var img = new Image();
+    img.onload = function () {
+      var scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      canvas.width = img.width * scale; canvas.height = img.height * scale;
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+      var d = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      var code = jsQR(d.data, d.width, d.height);
+      if (code) found(code.data); else alert('ਇਸ ਫੋਟੋ ਵਿੱਚ QR ਨਹੀਂ ਮਿਲਿਆ / No QR found in this photo');
+      URL.revokeObjectURL(img.src);
+    };
+    img.src = URL.createObjectURL(f);
+    this.value = '';
+  };
+
+  function beep() {
+    try { navigator.vibrate && navigator.vibrate(120);
+      var a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator();
+      o.frequency.value = 880; o.connect(a.destination); o.start(); o.stop(a.currentTime + 0.12);
+    } catch (e) { }
+  }
+
+  // ---------- result ----------
+  var lastRec = null;
+  function found(text) {
+    var rec = decodePayload(text);
+    if (!rec) { $('camMsg').textContent = 'ਇਹ ਫਾਰਮ 12 ਵਾਲਾ QR ਨਹੀਂ ਹੈ / This is not a Form 12 QR'; return; }
+    if (rec.oldQR) { $('camMsg').textContent = 'ਪੁਰਾਣਾ QR (ਹਲਕਾ ਨਹੀਂ) – ਵਿਅਕਤੀ ਨੂੰ ਫਾਰਮ ਦੁਬਾਰਾ ਭਰਨ ਲਈ ਕਹੋ / Old QR without AC – ask the person to fill the form again'; return; }
+    scanning = false; beep();
+    send(rec);
+  }
+
+  function showRec(rec) {
+    var rows = [['ਨਾਮ / Name', rec.n], ['EPIC', rec.e], ['ਵਿਧਾਨ ਸਭਾ / AC', acText(rec.c)], ['ਲੋਕ ਸਭਾ / PC', pcText(rec.p)],
+      ['ਮੋਬਾਈਲ / Mobile', rec.m], ['ਹਵਾਲਾ / Ref No', rec.r], ['ਪਤਾ / Address', rec.a]];
+    $('resTbl').innerHTML = '';
+    rows.forEach(function (r) {
+      var tr = document.createElement('tr'), a = document.createElement('td'), b = document.createElement('td');
+      a.textContent = r[0]; b.textContent = r[1] || ''; tr.appendChild(a); tr.appendChild(b); $('resTbl').appendChild(tr);
+    });
+  }
+
+  function send(rec) {
+    lastRec = rec;
+    $('scanCard').classList.add('hide'); $('manualCard').classList.add('hide'); $('resultCard').classList.remove('hide');
+    $('btnRetry').classList.add('hide');
+    $('resHead').textContent = 'ਸ਼ੀਟ ਵਿੱਚ ਭੇਜ ਰਹੇ ਹਾਂ… / Sending to Sheet…';
+    $('resNo').textContent = '…'; $('resNo').className = 'big'; $('resSub').textContent = '';
+    showRec(rec);
+    if (!cfg('url') || !cfg('key')) { $('resHead').textContent = 'Settings ⚙ ਵਿੱਚ URL ਅਤੇ key ਭਰੋ / Fill URL and key in Settings'; $('btnRetry').classList.remove('hide'); return; }
+    fetch(cfg('url'), { method: 'POST', body: JSON.stringify({ action: 'register', key: cfg('key'), operator: cfg('op'), rec: rec }) })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j.ok) throw new Error(j.error || 'error');
+        $('resNo').textContent = j.formNo;
+        if (j.dup) {
+          $('resNo').className = 'big dup';
+          $('resHead').textContent = '⚠ ਇਹ EPIC ਪਹਿਲਾਂ ਹੀ ਦਰਜ ਹੈ / This EPIC is already registered';
+          $('resSub').textContent = 'ਪਹਿਲਾਂ ਵਾਲਾ ਨੰਬਰ / Earlier number' + (j.at ? ' (' + j.at + ')' : '');
+        } else {
+          $('resHead').textContent = '✔ ਸੇਵ ਹੋ ਗਿਆ — ਫਾਰਮ 12 ਉੱਤੇ ਇਹ ਨੰਬਰ ਲਿਖੋ / Saved — write this number on Form 12';
+          $('resSub').textContent = 'AC ' + acText(rec.c);
+        }
+        addRecent(j.formNo, rec, j.dup);
+      })
+      .catch(function (e) {
+        $('resNo').textContent = '✖'; $('resNo').className = 'big bad';
+        $('resHead').textContent = 'ਨਹੀਂ ਭੇਜਿਆ ਗਿਆ: ' + e.message + ' / Not sent — check internet and press Send again';
+        $('btnRetry').classList.remove('hide');
+      });
+  }
+  $('btnRetry').onclick = function () { if (lastRec) send(lastRec); };
+  $('btnNext').onclick = startCam;
+
+  function addRecent(no, rec, dup) {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('f12op_recent') || '[]'); } catch (e) { }
+    list.unshift({ no: no, n: rec.n, e: rec.e, dup: !!dup, t: new Date().toLocaleTimeString() });
+    list = list.slice(0, 30);
+    localStorage.setItem('f12op_recent', JSON.stringify(list));
+    drawRecent();
+  }
+  function drawRecent() {
+    var list = [];
+    try { list = JSON.parse(localStorage.getItem('f12op_recent') || '[]'); } catch (e) { }
+    $('recent').innerHTML = '';
+    list.forEach(function (x) {
+      var d = document.createElement('div');
+      d.textContent = x.t + '  ' + x.no + (x.dup ? ' (again)' : '') + '  —  ' + x.n + '  ' + x.e;
+      $('recent').appendChild(d);
+    });
+  }
+  drawRecent();
+
+  // ---------- manual ----------
+  $('btnManual').onclick = function () { stopCam(); $('scanCard').classList.add('hide'); $('manualCard').classList.remove('hide'); };
+  $('mCancel').onclick = function () { $('manualCard').classList.add('hide'); $('scanCard').classList.remove('hide'); };
+  $('mEpic').oninput = function () { this.value = this.value.toUpperCase().replace(/\s+/g, ''); };
+  $('mSend').onclick = function () {
+    var r = { v: 2, n: $('mName').value.trim(), r: $('mRef').value.trim(), p: Number($('mPc').value) || 0, c: Number($('mAc').value) || 0, e: $('mEpic').value.trim(),
+      m: $('mMob').value.trim(), a: $('mAddr').value.trim(), t: new Date().toISOString(), manual: true };
+    if (!r.n || !r.c || !/^[A-Z0-9\/]{6,20}$/.test(r.e)) { alert('Name, PC/AC and a valid EPIC are needed'); return; }
+    if (/[^\x00-\x7F]/.test(r.n + r.r + r.a)) { alert('Write name, reference number and address in English only'); return; }
+    ['mName', 'mRef', 'mEpic', 'mMob', 'mAddr'].forEach(function (id) { $(id).value = ''; }); $('mPc').value = ''; $('mPc').onchange();
+    send(r);
+  };
+})();
+</script>
+</body>
+</html>
